@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rewards Store - CashBack Z</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+    
+    <style>
+        :root {
+            --electric-cyan: #00F5FF;
+            --neon-pink: #FF00FF;
+            --cyber-green: #00FF00;
+            --deep-space: #0A0A0B;
+            --dark-slate: #1A1A1D;
+            --silver-chrome: #C0C0C0;
+            --warm-white: #F8F8FF;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--deep-space);
+            color: var(--warm-white);
+            overflow-x: hidden;
+        }
+        
+        .orbitron {
+            font-family: 'Orbitron', monospace;
+        }
+        
+        .jetbrains {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .aurora-bg {
+            background: linear-gradient(45deg, 
+                var(--deep-space) 0%, 
+                #1a0b1a 25%, 
+                #0b1a1a 50%, 
+                #1a0b1a 75%, 
+                var(--deep-space) 100%);
+            background-size: 400% 400%;
+            animation: aurora-flow 8s ease-in-out infinite;
+        }
+        
+        @keyframes aurora-flow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .glass-card {
+            background: rgba(26, 26, 29, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 245, 255, 0.2);
+            border-radius: 16px;
+        }
+        
+        .neon-glow {
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+        }
+        
+        .neon-text {
+            color: var(--electric-cyan);
+            text-shadow: 0 0 10px rgba(0, 245, 255, 0.5);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(45deg, var(--electric-cyan), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px) rotateX(5deg);
+            box-shadow: 0 20px 40px rgba(0, 245, 255, 0.2);
+        }
+        
+        .nav-bottom {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background: rgba(10, 10, 11, 0.9);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(0, 245, 255, 0.2);
+        }
+        
+        .nav-item {
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item:hover {
+            color: var(--electric-cyan);
+            text-shadow: 0 0 10px rgba(0, 245, 255, 0.5);
+        }
+        
+        .filter-btn {
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 245, 255, 0.3);
+        }
+        
+        .filter-btn.active {
+            background: linear-gradient(45deg, var(--electric-cyan), var(--neon-pink));
+            color: var(--deep-space);
+            border-color: transparent;
+        }
+        
+        .reward-card {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .reward-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 245, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .reward-card:hover::before {
+            left: 100%;
+        }
+        
+        .balance-display {
+            background: linear-gradient(45deg, var(--cyber-green), var(--electric-cyan));
+            color: var(--deep-space);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .price-tag {
+            background: var(--dark-slate);
+            color: var(--warm-white);
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        
+        .cart-count {
+            background: var(--neon-pink);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: -8px;
+            right: -8px;
+        }
+        
+        @media (max-width: 768px) {
+            .glass-card {
+                margin: 8px;
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body class="aurora-bg">
+    <!-- Header with Balance -->
+    <header class="px-4 py-6">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="orbitron text-3xl font-bold gradient-text">Rewards Store</h1>
+                <p class="text-silver-chrome">Redeem your cashback for awesome rewards</p>
+            </div>
+            <div class="text-right">
+                <div class="text-sm text-silver-chrome">Available Balance</div>
+                <div class="balance-display jetbrains text-xl" id="user-balance">$89.42</div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Hero Section -->
+    <section class="px-4 py-8">
+        <div class="max-w-6xl mx-auto">
+            <div class="glass-card p-8 neon-glow">
+                <div class="flex flex-col md:flex-row items-center gap-8">
+                    <div class="flex-1">
+                        <h2 class="orbitron text-4xl font-bold gradient-text mb-4">Choose Your Rewards</h2>
+                        <p class="text-silver-chrome mb-6">Turn your cashback into gaming credits, gift cards, or cold hard cash. With over 50+ reward options, there's something for everyone.</p>
+                        <div class="grid grid-cols-3 gap-4 text-center">
+                            <div>
+                                <div class="jetbrains text-2xl font-bold neon-text">50+</div>
+                                <div class="text-sm text-silver-chrome">Reward Options</div>
+                            </div>
+                            <div>
+                                <div class="jetbrains text-2xl font-bold neon-text">Instant</div>
+                                <div class="text-sm text-silver-chrome">Delivery</div>
+                            </div>
+                            <div>
+                                <div class="jetbrains text-2xl font-bold neon-text">VIP</div>
+                                <div class="text-sm text-silver-chrome">Exclusive Deals</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/3">
+                        <img src="resources/rewards-preview.png" alt="Rewards Preview" class="w-full h-auto rounded-lg">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Filter Tabs -->
+    <section class="px-4 py-8">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-wrap gap-4 justify-center mb-8">
+                <button class="filter-btn active px-6 py-3 rounded-full font-semibold" data-filter="all">
+                    All Rewards
+                </button>
+                <button class="filter-btn px-6 py-3 rounded-full font-semibold" data-filter="gaming">
+                    Gaming Credits
+                </button>
+                <button class="filter-btn px-6 py-3 rounded-full font-semibold" data-filter="giftcards">
+                    Gift Cards
+                </button>
+                <button class="filter-btn px-6 py-3 rounded-full font-semibold" data-filter="cash">
+                    Cash Withdrawal
+                </button>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Rewards Grid -->
+    <section class="px-4 py-8 pb-24">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="rewards-grid">
+                
+                <!-- Steam Gift Card -->
+                <div class="glass-card reward-card p-6 card-hover cursor-pointer" data-category="gaming" onclick="showRewardDetails('steam')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-16 h-16 bg-gradient-to-r from-cyber-green to-electric-cyan rounded-lg flex items-center justify-center text-2xl">
+                            🎮
+                        </div>
+                        <div class="text-right">
+                            <div class="price-tag jetbrains">$20.00</div>
+                        </div>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-2 neon-text">Steam Gift Card</h3>
+                    <p class="text-silver-chrome mb-4">Perfect for PC gamers. Use on Steam store for games, DLC, and more.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-silver-chrome">Digital Delivery</span>
+                        <span class="text-cyber-green font-semibold">In Stock</span>
+                    </div>
+                </div>
+                
+                <!-- PlayStation Store Credit -->
+                <div class="glass-card reward-card p-6 card-hover cursor-pointer" data-category="gaming" onclick="showRewardDetails('playstation')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-16 h-16 bg-gradient-to-r from-neon-pink to-purple-600 rounded-lg flex items-center justify-center text-2xl">
+                            🎯
+                        </div>
+                        <div class="text-right">
+                            <div class="price-tag jetbrains">$25.00</div>
+                        </div>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-2 neon-text">PlayStation Store Credit</h3>
+                    <p class="text-silver-chrome mb-4">Get the latest PS5 and PS4 games, add-ons, and subscriptions.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-silver-chrome">Digital Delivery</span>
+                        <span class="text-cyber-green font-semibold">In Stock</span>
+                    </div>
+                </div>
+                
+                <!-- Xbox Gift Card -->
+                <div class="glass-card reward-card p-6 card-hover cursor-pointer" data-category="gaming" onclick="showRewardDetails('xbox')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-16 h-16 bg-gradient-to-r from-cyber-green to-electric-cyan rounded-lg flex items-center justify-center text-2xl">
+                            🎮
+                        </div>
+                        <div class="text-right">
+                            <div class="price-tag jetbrains">$25.00</div>
+                        </div>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-2 neon-text">Xbox Gift Card</h3>
+                    <p class="text-silver-chrome mb-4">Game Pass subscriptions, Xbox games, and Microsoft Store purchases.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-silver-chrome">Digital Delivery</span>
+                        <span class="text-cyber-green font-semibold">In Stock</span>
+                    </div>
+                </div>
+                
+                <!-- Robux -->
+                <div class="glass-card reward-card p-6 card-hover cursor-pointer" data-category="gaming" onclick="showRewardDetails('robux')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-16 h-16 bg-gradient-to-r from-neon-pink to-purple-600 rounded-lg flex items-center justify-center text-2xl">
+                            💎
+                        </div>
+                        <div class="text-right">
+                            <div class="price-tag jetbrains">$12.50</div>
+                        </div>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-2 neon-text">Robux - 1,000</h3>
+                    <p class="text-silver-chrome mb-4">Roblox premium currency for avatar items, game passes, and more.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-silver-chrome">Instant Delivery</span>
+                        <span class="text-cyber-green font-semibold">In Stock</span>
+                    </div>
+                </div>
+                
+                <!-- V-Bucks -->
+                <div class="glass-card reward-card p-6 card-hover cursor-pointer" data-category="gaming" onclick="showRewardDetails('vbucks')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-16 h-16 bg-gradient-to-r from-cyber-green to-electric-cyan rounded-lg flex items-center justify-center text-2xl">
+                            ⚡
+                        </div>
+                        <div class="text-right">
+                            <div class="price-tag jetbrains">$7.99</div>
+                        </div>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-2 neon-text">V-Bucks - 1,000</h3>
+                    <p class="text-silver-chrome mb-4">Fortnite's in-game currency for Battle Pass and cosmetic items.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-silver-chrome">Instant Delivery</span>
+                        <span class="text-cyber-green font-semibold">In Stock</span>
+                    </div>
+                </div>
+                
+                <!-- Amazon Gift Card -->
+                <div class="glass-card reward-card p-6 card-hover cursor-pointer" data-category="giftcards" onclick="showRewardDetails('amazon')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-16 h-16 bg-gradient-to-r from-neon-pink to-purple-600 rounded-lg flex items-center justify-center text-2xl">
+                            📦
+                        </div>
+                        <div class="text-right">
+                            <div class="price-tag jetbrains">$50.00</div>
+                        </div>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-2 neon-text">Amazon Gift Card</h3>
+                    <p class="text-silver-chrome mb-4">Shop millions of products with the world's largest online retailer.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-silver-chrome">Email Delivery</span>
+                        <span class="text-cyber-green font-semibold">In Stock</span>
+                    </div>
+                </div>
+                
+                <!-- iTunes Gift Card -->
+                <div class="glass-card reward-card p-6 card-hover cursor-pointer" data-category="giftcards" onclick="showRewardDetails('itunes')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-16 h-16 bg-gradient-to-r from-cyber-green to-electric-cyan rounded-lg flex items-center justify-center text-2xl">
+                            🎵
+                        </div>
+                        <div class="text-right">
+                            <div class="price-tag jetbrains">$25.00</div>
+                        </div>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-2 neon-text">iTunes Gift Card</h3>
+                    <p class="text-silver-chrome mb-4">Apps, games, music, movies, and books from the Apple ecosystem.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-silver-chrome">Email Delivery</span>
+                        <span class="text-cyber-green font-semibold">In Stock</span>
+                    </div>
+                </div>
+                
+                <!-- Google Play Credit -->
+                <div class="glass-card reward-card p-6 card-hover cursor-pointer" data-category="giftcards" onclick="showRewardDetails('googleplay')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-16 h-16 bg-gradient-to-r from-neon-pink to-purple-600 rounded-lg flex items-center justify-center text-2xl">
+                            🤖
+                        </div>
+                        <div class="text-right">
+                            <div class="price-tag jetbrains">$25.00</div>
+                        </div>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-2 neon-text">Google Play Credit</h3>
+                    <p class="text-silver-chrome mb-4">Android apps, games, movies, books, and subscription services.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-silver-chrome">Email Delivery</span>
+                        <span class="text-cyber-green font-semibold">In Stock</span>
+                    </div>
+                </div>
+                
+                <!-- PayPal Cash -->
+                <div class="glass-card reward-card p-6 card-hover cursor-pointer" data-category="cash" onclick="showRewardDetails('paypal')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-16 h-16 bg-gradient-to-r from-cyber-green to-electric-cyan rounded-lg flex items-center justify-center text-2xl">
+                            💰
+                        </div>
+                        <div class="text-right">
+                            <div class="price-tag jetbrains">$25.00</div>
+                        </div>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-2 neon-text">PayPal Cash</h3>
+                    <p class="text-silver-chrome mb-4">Direct cash withdrawal to your PayPal account. Minimum $25.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-silver-chrome">Instant Transfer</span>
+                        <span class="text-cyber-green font-semibold">Available</span>
+                    </div>
+                </div>
+                
+                <!-- Venmo Cash -->
+                <div class="glass-card reward-card p-6 card-hover cursor-pointer" data-category="cash" onclick="showRewardDetails('venmo')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-16 h-16 bg-gradient-to-r from-neon-pink to-purple-600 rounded-lg flex items-center justify-center text-2xl">
+                            💸
+                        </div>
+                        <div class="text-right">
+                            <div class="price-tag jetbrains">$25.00</div>
+                        </div>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-2 neon-text">Venmo Cash</h3>
+                    <p class="text-silver-chrome mb-4">Send cash directly to your Venmo account for instant access.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-silver-chrome">Instant Transfer</span>
+                        <span class="text-cyber-green font-semibold">Available</span>
+                    </div>
+                </div>
+                
+                <!-- Netflix Gift Card -->
+                <div class="glass-card reward-card p-6 card-hover cursor-pointer" data-category="giftcards" onclick="showRewardDetails('netflix')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-16 h-16 bg-gradient-to-r from-cyber-green to-electric-cyan rounded-lg flex items-center justify-center text-2xl">
+                            📺
+                        </div>
+                        <div class="text-right">
+                            <div class="price-tag jetbrains">$30.00</div>
+                        </div>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-2 neon-text">Netflix Gift Card</h3>
+                    <p class="text-silver-chrome mb-4">Stream your favorite shows and movies with Netflix credit.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-silver-chrome">Email Delivery</span>
+                        <span class="text-cyber-green font-semibold">In Stock</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Shopping Cart FAB -->
+    <div class="fixed bottom-20 right-4 z-40">
+        <button onclick="showCart()" class="bg-gradient-to-r from-neon-pink to-purple-600 text-white p-4 rounded-full shadow-lg hover:shadow-neon-pink/25 transition-all duration-300 relative">
+            🛒
+            <span class="cart-count" id="cart-count" style="display: none;">0</span>
+        </button>
+    </div>
+    
+    <!-- Bottom Navigation -->
+    <nav class="nav-bottom">
+        <div class="flex justify-around items-center py-4">
+            <a href="index.html" class="nav-item flex flex-col items-center space-y-1">
+                <div class="w-6 h-6 flex items-center justify-center">🏠</div>
+                <span class="text-xs">Dashboard</span>
+            </a>
+            <a href="rewards.html" class="nav-item flex flex-col items-center space-y-1">
+                <div class="w-6 h-6 flex items-center justify-center text-electric-cyan">🎁</div>
+                <span class="text-xs text-electric-cyan">Rewards</span>
+            </a>
+            <a href="social.html" class="nav-item flex flex-col items-center space-y-1">
+                <div class="w-6 h-6 flex items-center justify-center">👥</div>
+                <span class="text-xs">Social</span>
+            </a>
+            <a href="#" class="nav-item flex flex-col items-center space-y-1" onclick="showProfile()">
+                <div class="w-6 h-6 flex items-center justify-center">⚙️</div>
+                <span class="text-xs">Profile</span>
+            </a>
+        </div>
+    </nav>
+    
+    <!-- Reward Details Modal -->
+    <div id="reward-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="glass-card p-8 max-w-2xl w-full">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="orbitron text-2xl font-bold neon-text" id="reward-modal-title">Reward Details</h3>
+                    <button onclick="closeRewardModal()" class="text-silver-chrome hover:text-warm-white text-2xl">&times;</button>
+                </div>
+                <div id="reward-modal-content">
+                    <!-- Dynamic content will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Shopping Cart Modal -->
+    <div id="cart-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="glass-card p-8 max-w-2xl w-full">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="orbitron text-2xl font-bold neon-text">Shopping Cart</h3>
+                    <button onclick="closeCartModal()" class="text-silver-chrome hover:text-warm-white text-2xl">&times;</button>
+                </div>
+                <div id="cart-content">
+                    <!-- Cart items will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="main.js"></script>
+</body>
+</html>
